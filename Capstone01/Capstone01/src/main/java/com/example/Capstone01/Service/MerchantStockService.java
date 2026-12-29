@@ -45,16 +45,23 @@ public class MerchantStockService {
 
     //method Q11: merchant can add more stocks of product to a merchant Stock
     public String addStock(String productId, String merchantId, Integer amount){
-        if(amount <= 0){
-            return "amount must be more than 0";
+            if(amount <= 0){
+            return 1;
         }
+        boolean productFound = false;
         for(MerchantStock merchantStock : merchantStocks){
-            if(merchantStock.getProductID().equals(productId) && merchantStock.getMerchantID().equals(merchantId)){
-                merchantStock.setStock(merchantStock.getStock() + amount);
-                return "success";
+            if(merchantStock.getProductID().equals(productId)){
+                productFound = true;
+                if(merchantStock.getMerchantID().equals(merchantId)){
+                    merchantStock.setStock(merchantStock.getStock() + amount);
+                    return 0;
+                }
             }
         }
-        return "stock not found for this product and merchant";
+        if(!productFound){
+            return 2;
+        }
+        return 3;
     }
 
     //method 6: Get merchant stock by id
