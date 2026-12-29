@@ -107,53 +107,23 @@ public class ProductService {
 
     //extra endpoint 3: Compare the same product between merchants
     public ArrayList<String> compareProduct(String name){
-        ArrayList<Product> sameProducts = new ArrayList<>();
-        for(Product product : products){
-            if(product.getName().equalsIgnoreCase(name)){
-                int index = 0;
-                while(index < sameProducts.size() && sameProducts.get(index).getPrice() <= product.getPrice()){
-                    index++;
-                }
-                sameProducts.add(index, product);
+      ArrayList<Product> sameProducts = new ArrayList<>();
+        for (Product product : products) {
+            if (product.getName().equalsIgnoreCase(name)) {
+                sameProducts.add(product);
             }
         }
+        sameProducts.sort(Comparator.comparing(Product::getPrice));
+
         ArrayList<String> result = new ArrayList<>();
-        for(Product product : sameProducts){
-            for(MerchantStock stock : merchantStockService.getMerchantStocks()){
+        for (Product product : sameProducts) {
+            for (MerchantStock stock : merchantStockService.getMerchantStocks()) {
                 Merchant merchant = merchantService.getMerchantById(stock.getMerchantID());
-                if(merchant != null && stock.getProductID().equals(product.getId()) && stock.getStock() > 0){
-                    result.add(merchant.getName() + " sells it for " + product.getPrice() + " | stock: " + stock.getStock() + " | productId: " + product.getId() + " | merchantId: " + merchant.getId());
+                if (merchant != null && stock.getProductID().equals(product.getId()) && stock.getStock() > 0) {
+                    result.add(product.getName() + " from " + merchant.getName() + ": " + product.getPrice());
                 }
             }
         }
         return result;
-    }
-
-    //extra endpoint 4: Get the position of the merchant's price among products with the same name
-    public String pricePosition(String productId){
-        Product myProduct = getProductById(productId);
-        if(myProduct == null){
-            return null;
-        }
-        int position = 1;
-        int total = 0;
-        ArrayList<String> samePriceMerchants = new ArrayList<>();
-        for(Product product : products){
-            if(product.getName().equalsIgnoreCase(myProduct.getName())){
-                total++;
-                if(product.getPrice() < myProduct.getPrice()){
-                    position++;
-                }else if(product.getPrice().equals(myProduct.getPrice()) && !product.getId().equals(productId)){
-                    for(MerchantStock stock : merchantStockService.getMerchantStocks()){
-                        Merchant merchant = merchantService.getMerchantById(stock.getMerchantID());
-                        if(merchant != null && stock.getProductID().equals(product.getId())){
-                            samePriceMerchants.add(merchant.getName());
-                        }
-                    }
-                }
-            }
-        }
-        return myProduct.getName() + ": your price " + myProduct.getPrice() + " is number " + position + " of " + total
-                + " (1 = cheapest), same price as: " + samePriceMerchants;
     }
 }
