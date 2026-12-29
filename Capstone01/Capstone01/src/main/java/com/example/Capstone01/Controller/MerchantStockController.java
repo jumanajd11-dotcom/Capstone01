@@ -58,11 +58,17 @@ public class MerchantStockController {
     //point Q11: merchant can add more stocks of product to a merchant Stock
     @PutMapping("/add-stock/{productId}/{merchantId}/{amount}")
     public ResponseEntity<?> addStock(@PathVariable String productId, @PathVariable String merchantId, @PathVariable Integer amount){
-        String result = merchantStockService.addStock(productId, merchantId, amount);
-        if(result.equals("success")){
-            return ResponseEntity.status(200).body(new ApiResponse("added to stock successfully"));
+         int result = merchantStockService.addStock(productId, merchantId, amount);
+        if(result == 1){
+            return ResponseEntity.status(400).body(new ApiResponse("amount must be more than 0"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse(result));
+        if(result == 2){
+            return ResponseEntity.status(400).body(new ApiResponse("product not found in the stock"));
+        }
+        if(result == 3){
+            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not have this product"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("added to stock successfully"));
     }
 
     //point 6: Get merchant stock by id
