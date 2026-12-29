@@ -69,40 +69,69 @@ public class UserController {
     //point Q12: user buys a product directly.
     @PostMapping("/buy-product/{userId}/{productId}/{merchantId}")
     public ResponseEntity<?> buyProducts(@PathVariable String userId, @PathVariable String productId, @PathVariable String merchantId){
-        String result = userService.buyProducts(userId, productId, merchantId);
-        if(result.equals("success")){
-            return ResponseEntity.status(200).body(new ApiResponse("you bought the product successfully"));
+        int result = userService.buyProducts(userId, productId, merchantId);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("user id not found"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse(result));
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("product id not found"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant id not found"));
+        }
+        if (result == 4) {
+            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
+        }
+        if (result == 5) {
+            return ResponseEntity.status(400).body(new ApiResponse("product is out of stock"));
+        }
+        if (result == 6) {
+            return ResponseEntity.status(400).body(new ApiResponse("balance is not enough"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("you bought the product successfully"));
     }
 
-    //extra endpoint 5: Add money to the user balance
+    //extra endpoint 4: Add money to the user balance
     @PutMapping("/add-balance/{userId}/{amount}")
     public ResponseEntity<?> addBalance(@PathVariable String userId, @PathVariable Integer amount){
-        String result = userService.addBalance(userId, amount);
-        if(result.equals("success")){
-            return ResponseEntity.status(200).body(new ApiResponse("balance added successfully"));
+        int result = userService.addBalance(userId, amount);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("user id not found"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse(result));
+        if(result == 2){
+            return ResponseEntity.status(400).body(new ApiResponse("amount must be more than 0"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(200).body(new ApiResponse("balance added successfully and you got 100 as a gift"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("balance added successfully"));
     }
 
-    //extra endpoint 6: Admin gifts customers
-    @PutMapping("/gift-customers/{adminId}")
-    public ResponseEntity<?> giftCustomers(@PathVariable String adminId){
-        String result = userService.giftCustomers(adminId);
-        if(result.equals("success")){
-            return ResponseEntity.status(200).body(new ApiResponse("customers gifted successfully"));
-        }
-        return ResponseEntity.status(400).body(new ApiResponse(result));
-    }
-
-    //extra endpoint 7: Buy a product with 10% discount code
+    //extra endpoint 5: Buy a product with 10% discount code
     @PostMapping("/buy-with-discount/{userId}/{productId}/{merchantId}/{code}")
     public ResponseEntity<?> buyWithDiscount(@PathVariable String userId, @PathVariable String productId, @PathVariable String merchantId, @PathVariable String code){
-        String result = userService.buyWithDiscount(userId, productId, merchantId, code);
-        if(result.equals("success")){
-            return ResponseEntity.status(200).body(new ApiResponse("you bought the product with 10% discount"));
+        int result = userService.buyWithDiscount(userId, productId, merchantId, code);
+        if (result == 0) {
+            return ResponseEntity.status(400).body(new ApiResponse("user id not found"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse(result));
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("product id not found"));
+        }
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant id not found"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("product is out of stock at this merchant"));
+        }
+        if (result == 4) {
+            return ResponseEntity.status(400).body(new ApiResponse("invalid discount code"));
+        }
+        if (result == 5) {
+            return ResponseEntity.status(400).body(new ApiResponse("discount is only for products more than 1000"));
+        }
+        if (result == 6) {
+            return ResponseEntity.status(400).body(new ApiResponse("balance is not enough"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("you bought the product with 10% discount"));
     }
 }
