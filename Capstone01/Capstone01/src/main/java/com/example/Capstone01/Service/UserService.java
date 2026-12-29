@@ -19,6 +19,9 @@ public class UserService {
     //Create new Array List
     ArrayList<User> users = new ArrayList<>();
 
+    //Array List for discount
+    public ArrayList<String> discountCodes = new ArrayList<>(List.of("SAVE10", "WELCOME10", "EID10"));
+
     //method 1: Get
     public ArrayList<User> getUsers(){return users;}
 
@@ -61,94 +64,79 @@ public class UserService {
 
     //method Q12:  user buys a product directly
     public String buyProducts(String userId, String productId, String merchantId) {
-        User user = getUserById(userId);
+    User user = getUserById(userId);
         if (user == null) {
-            return "user id not found";
+            return 1;
         }
         Product product = productService.getProductById(productId);
         if (product == null) {
-            return "product id not found";
+            return 2;
         }
         Merchant merchant = merchantService.getMerchantById(merchantId);
         if (merchant == null) {
-            return "merchant id not found";
+            return 3;
         }
         MerchantStock stock = merchantStockService.getMerchantStockById(productId, merchantId);
-        if (stock == null || stock.getStock() <= 0) {
-            return "product is out of stock at this merchant";
+        if (stock == null ) {
+            return 4;
+        }
+        if(stock.getStock() <= 0){
+            return 5;
         }
         if (user.getBalance() < product.getPrice()) {
-            return "balance is not enough";
+            return 6;
         }
         stock.setStock(stock.getStock() - 1);
         user.setBalance(user.getBalance() - product.getPrice());
-        return "success";
+        return 0;
     }
 
-    //extra endpoint 5: Add money to the user balance
+    //extra endpoint 4: Add money to the user balance
     public String addBalance(String userId, Integer amount){
-        User user = getUserById(userId);
+         User user = getUserById(userId);
         if(user == null){
-            return "user id not found";
+            return 1;
         }
         if(amount <= 0){
-            return "amount must be more than 0";
+            return 2;
+        }
+        if(amount >= 1000){
+            user.setBalance(user.getBalance() + amount + 100);
+            return 3;
         }
         user.setBalance(user.getBalance() + amount);
-        return "success";
+        return 0;
     }
 
-    //extra endpoint 6: Admin gifts 100 to every customer with balance 1000 or more
-    public String giftCustomers(String adminId){
-        User admin = getUserById(adminId);
-        if(admin == null){
-            return "user id not found";
-        }
-        if(!admin.getRole().equals("Admin")){
-            return "only admin can gift customers";
-        }
-        boolean gifted = false;
-        for(User user : users){
-            if(user.getRole().equals("Customer") && user.getBalance() >= 1000){
-                user.setBalance(user.getBalance() + 100);
-                gifted = true;
-            }
-        }
-        if(!gifted){
-            return "no customers to gift";
-        }
-        return "success";
-    }
-
-    //extra endpoint 7: Buy a product with price more than 1000 using a 10% discount code
+    //extra endpoint 5: Buy a product with price more than 1000 using a 10% discount code
     public String buyWithDiscount(String userId, String productId, String merchantId, String code){
-        if(!code.equals("SAVE10")){
-            return "invalid discount code, use SAVE10 to get 10% off";
-        }
         User user = getUserById(userId);
-        if(user == null){
-            return "user id not found";
+        if (user == null) {
+            return 0;
         }
         Product product = productService.getProductById(productId);
-        if(product == null){
-            return "product id not found";
+        if (product == null) {
+            return 1;
         }
-        if(product.getPrice() <= 1000){
-            return "discount is only for products more than 1000";
-        }
-        if(merchantService.getMerchantById(merchantId) == null){
-            return "merchant id not found";
+        if (merchantService.getMerchantById(merchantId) == null) {
+            return 2;
         }
         MerchantStock stock = merchantStockService.getMerchantStockById(productId, merchantId);
-        if(stock == null || stock.getStock() <= 0){
-            return "product is out of stock at this merchant";
+        if (stock == null || stock.getStock() <= 0) {
+            return 3;
+        }
+        if (!discountCodes.contains(code)) {
+            return 4;
+        }
+        if (product.getPrice() <= 1000) {
+            return 5;
         }
         int finalPrice = product.getPrice() - (product.getPrice() * 10 / 100);
-        if(user.getBalance() < finalPrice){
-            return "balance is not enough";
+        if (user.getBalance() < finalPrice) {
+            return 6;
         }
         stock.setStock(stock.getStock() - 1);
         user.setBalance(user.getBalance() - finalPrice);
-        return "success";
+        return 7;
     }
 }
