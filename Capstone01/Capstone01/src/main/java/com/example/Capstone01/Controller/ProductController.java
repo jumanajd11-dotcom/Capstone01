@@ -99,14 +99,4 @@ public class ProductController {
         }
         return ResponseEntity.status(200).body(result);
     }
-
-    //extra endpoint 4: Get the position of the merchant's price among products with the same name
-    @GetMapping("/price-position/{productId}")
-    public ResponseEntity<?> pricePosition(@PathVariable String productId){
-        String position = productService.pricePosition(productId);
-        if(position == null){
-            return ResponseEntity.status(400).body(new ApiResponse("product id not found"));
-        }
-        return ResponseEntity.status(200).body(new ApiResponse(position));
-    }
 }
